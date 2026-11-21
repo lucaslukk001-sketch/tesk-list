@@ -7,6 +7,7 @@ public class Tesk {
     private String tarefa;
     private LocalDateTime data;
     private priority prioriade;
+
     private int ID;
 
     public Tesk(String titulo, priority prioriade, LocalDateTime data, String tarefa, int ID) {

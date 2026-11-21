@@ -1,5 +1,8 @@
 package teskList.domain.tesk.runner;
 
+import jdk.swing.interop.SwingInterOpUtils;
+
+import java.sql.SQLOutput;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -11,9 +14,11 @@ import java.util.regex.Pattern;
 
 
 public class Core {
+    private static final Scanner scanner = new Scanner(System.in);
 
     public Map<Integer, Tesk> teskMap = new HashMap<>();
     public int ID = 1;
+
 
 
     public void createTesk(String tile, String tesk, LocalDateTime date, priority priority) {
@@ -29,7 +34,7 @@ public class Core {
             System.out.println("prioridade invalida");
             return;
         }
-        teskMap.get(1);
+
 
 
         Tesk terefa = new Tesk(tile, priority, date, tesk, ID);
@@ -41,7 +46,7 @@ public class Core {
     }
 
     public static int lerInt() {
-        Scanner scanner = new Scanner(System.in);
+
         while (true) {
 
             String Entrada = scanner.nextLine();
@@ -69,7 +74,7 @@ public class Core {
 
     public static LocalDateTime lerDataHora() {
 
-        Scanner scanner = new Scanner(System.in);
+
 
 
         int dia, mes, ano, hora, minuto;
@@ -134,9 +139,6 @@ public class Core {
 
     public  void gerenciar(){
 
-
-
-        Scanner scanner = new Scanner(System.in);
         System.out.println("CRIANDO TAREFA");
         System.out.println("-".repeat(10));
 
@@ -172,40 +174,93 @@ public class Core {
     }
 
 
-    public void searchTesk() {
-        Scanner scanner = new Scanner(System.in);
+    public Tesk searchTesk() {
+
         System.out.println("\n---- BUSCA ----");
         System.out.println("Digite a tarefa por título que você quer buscar:");
-        String busca = scanner.nextLine();
-        boolean encontrado = false;
-        if(busca.isEmpty()){
-            System.out.println( "você não digitou nada");
+        String busca = scanner.nextLine().trim();
+
+        if (busca.isEmpty()) {
+            System.out.println("Você não digitou nada.");
+            System.out.println("-------------------");
+            return null;
         }
 
-
+        Pattern pattern = Pattern.compile(Pattern.quote(busca), Pattern.CASE_INSENSITIVE);
 
         for (Tesk tarefa : teskMap.values()) {
-            Pattern pattern = Pattern.compile(busca);
-            Matcher matcher = pattern.matcher(tarefa.getTitulo());
+            boolean achouTitulo = pattern.matcher(tarefa.getTitulo()).find();
+            boolean achouDescricao = pattern.matcher(tarefa.getTarefa()).find();
 
-
-
-
-            if (matcher.find()) {
+            if (achouTitulo || achouDescricao) {
                 System.out.println("Encontrado!");
-                System.out.println("Título: " + tarefa.getTitulo() + " | Descrição: " + tarefa.getTarefa());
-                encontrado = true;
+                System.out.println("Título: " + tarefa.getTitulo() + " | Tarefa: " + tarefa.getTarefa());
+                System.out.println("-------------------");
+                return tarefa; // Devolve o objeto Tesk encontrado
             }
         }
 
-        if (encontrado == false) {
-            System.out.println("Não encontrado.");
-        }
+        System.out.println("Não encontrado.");
         System.out.println("-------------------");
+        return null;
+    }
+
+    public void alterarTarefas(){
+
+
+
+        System.out.println("---- ALTERAR TAREFAS ----");
+        System.out.println("procure a tarefas que vocẽ quer alterar ");
+        print();
+        Tesk tarefa = searchTesk();
+        if (tarefa == null){
+            System.out.println("a tarefa esta vazia");
+
+            return;
+        }
+        System.out.println("Você quer alterar o (1)titulo, a (1)tarefa ou a (1)data");
+        String opcao =  scanner.nextLine();
+
+        switch (opcao){
+            case "1":
+                System.out.println("digite o novo titulo");
+                String titulo = scanner.nextLine();
+                if(titulo.trim().isEmpty()){
+                tarefa.setTitulo(titulo);
+                    System.out.println("Titulo atualizado com sucesso");}
+                else {
+                    System.out.println("não foi possivel mudar o titulo");
+
+                }
+                break;
+            case "2":
+                System.out.println("digite a novo tarefa");
+                String descrecaao = scanner.nextLine();
+                if(descrecaao.trim().isEmpty()){
+                    tarefa.setTarefa(descrecaao);
+                    System.out.println("Tarefa atualizada com sucesso");}
+                else {
+                    System.out.println("não foi possivel mudar a tarefa");
+
+                }
+                break;
+            case "3":
+                tarefa.setData(lerDataHora());
+                System.out.println("Data atualizada com sucesso");
+                break;
+
+            default:
+                System.out.println("Essa opção é invalida");
+        }
+
     }
 
 
 }
+
+
+
+
 
 
 
