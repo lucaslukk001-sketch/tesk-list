@@ -20,8 +20,7 @@ public class Core {
     public int ID = 1;
 
 
-
-    public void createTesk(String tile, String tesk, LocalDateTime date, priority priority) {
+    public void createTesk(String tile, String tesk, LocalDateTime date, priority priority ) {
         if (tile.trim().toLowerCase().isBlank() || tesk.trim().toLowerCase().isBlank()) {
             System.out.println("titulo or tarefa invalida");
             return;
@@ -36,8 +35,7 @@ public class Core {
         }
 
 
-
-        Tesk terefa = new Tesk(tile, priority, date, tesk, ID);
+        Tesk terefa = new Tesk(tile, ID, priority, date,tesk);
         teskMap.put(ID, terefa);
         System.out.println("tarefa criada com sucesso!!!");
         ID++;
@@ -57,7 +55,6 @@ public class Core {
             }
 
 
-
             try {
                 return Integer.parseInt(Entrada);
 
@@ -75,15 +72,12 @@ public class Core {
     public static LocalDateTime lerDataHora() {
 
 
-
-
         int dia, mes, ano, hora, minuto;
 
         LocalDateTime agora = LocalDateTime.now();
 
 
-
-        while(true) {
+        while (true) {
 
 
             while (true) {
@@ -125,19 +119,18 @@ public class Core {
 
             LocalDateTime datadataDigitada = LocalDateTime.of(ano, mes, dia, hora, minuto);
 
-            if(datadataDigitada.isBefore(agora)){
+            if (datadataDigitada.isBefore(agora)) {
                 System.out.println("Esta data esta no passado! Tente novamente");
                 continue;
             }
             return LocalDateTime.of(ano, mes, dia, hora, minuto);
 
 
-
         }
     }
 
 
-    public  void gerenciar(){
+    public void gerenciar() {
 
         System.out.println("CRIANDO TAREFA");
         System.out.println("-".repeat(10));
@@ -158,16 +151,16 @@ public class Core {
 
     }
 
-    public void print(){
+    public void print() {
 
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-        for(Tesk terefa : teskMap.values()){
+        for (Tesk terefa : teskMap.values()) {
 
-            System.out.println("Titulo :"+terefa.getTitulo());
-            System.out.println("Tarefa :"+terefa.getTarefa());
-            System.out.println("Prioridade :"+terefa.getPrioriade());
-            System.out.println("Data :"+terefa.getData().format(formato));
+            System.out.println("Titulo :" + terefa.getTitulo());
+            System.out.println("Tarefa :" + terefa.getTarefa());
+            System.out.println("Prioridade :" + terefa.getPrioriade());
+            System.out.println("Data :" + terefa.getData().format(formato));
         }
 
 
@@ -205,30 +198,29 @@ public class Core {
         return null;
     }
 
-    public void alterarTarefas(){
-
+    public void alterarTarefas() {
 
 
         System.out.println("---- ALTERAR TAREFAS ----");
         System.out.println("procure a tarefas que vocẽ quer alterar ");
         print();
         Tesk tarefa = searchTesk();
-        if (tarefa == null){
+        if (tarefa == null) {
             System.out.println("a tarefa esta vazia");
 
             return;
         }
-        System.out.println("Você quer alterar o (1)titulo, a (1)tarefa ou a (1)data");
-        String opcao =  scanner.nextLine();
+        System.out.println("Você quer alterar o (1)titulo, a (2)tarefa, a (3)data ou (4)a fazer");
+        String opcao = scanner.nextLine();
 
-        switch (opcao){
+        switch (opcao) {
             case "1":
                 System.out.println("digite o novo titulo");
                 String titulo = scanner.nextLine();
-                if(titulo.trim().isEmpty()){
-                tarefa.setTitulo(titulo);
-                    System.out.println("Titulo atualizado com sucesso");}
-                else {
+                if (titulo.trim().isEmpty()) {
+                    tarefa.setTitulo(titulo);
+                    System.out.println("Titulo atualizado com sucesso");
+                } else {
                     System.out.println("não foi possivel mudar o titulo");
 
                 }
@@ -236,10 +228,10 @@ public class Core {
             case "2":
                 System.out.println("digite a novo tarefa");
                 String descrecaao = scanner.nextLine();
-                if(descrecaao.trim().isEmpty()){
+                if (descrecaao.trim().isEmpty()) {
                     tarefa.setTarefa(descrecaao);
-                    System.out.println("Tarefa atualizada com sucesso");}
-                else {
+                    System.out.println("Tarefa atualizada com sucesso");
+                } else {
                     System.out.println("não foi possivel mudar a tarefa");
 
                 }
@@ -249,9 +241,17 @@ public class Core {
                 System.out.println("Data atualizada com sucesso");
                 break;
 
+            case "4":
+                System.out.println("A tarefa esta (1-para fazer 2-sendo feita 3-concluida");
+                break;
+
             default:
                 System.out.println("Essa opção é invalida");
         }
+
+    }
+    public void fazer(){
+        System.out.println("A tarefa esta (1-para fazer 2-sendo feita 3-concluida");
 
     }
 
