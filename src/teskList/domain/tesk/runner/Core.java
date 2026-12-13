@@ -1,176 +1,145 @@
 package teskList.domain.tesk.runner;
 
-import jdk.swing.interop.SwingInterOpUtils;
-
-import java.sql.SQLOutput;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 
 public class Core {
     private static final Scanner scanner = new Scanner(System.in);
 
-    public Map<Integer, Tesk> teskMap = new HashMap<>();
-    public int ID = 1;
+    public Map<Integer, Tarefa> mapaTarefas = new HashMap<>();
+    public int proximoId = 1;
 
-
-    public void createTesk(String tile, String tesk, LocalDateTime date, priority priority ) {
-        if (tile.trim().toLowerCase().isBlank() || tesk.trim().toLowerCase().isBlank()) {
-            System.out.println("titulo or tarefa invalida");
+    public void criarTarefa(String titulo, String descricao, LocalDateTime data, Prioridade prioridade) {
+        if (titulo == null || titulo.isBlank() || descricao == null || descricao.isBlank()) {
+            System.out.println("Título ou tarefa inválida.");
             return;
         }
-        if (date == null) {
-            System.out.println("data invalida");
+        if (data == null) {
+            System.out.println("Data inválida.");
             return;
         }
-        if (priority == null) {
-            System.out.println("prioridade invalida");
+        if (prioridade == null) {
+            System.out.println("Prioridade inválida.");
             return;
         }
 
-
-        Tesk terefa = new Tesk(tile, ID, priority, date,tesk);
-        teskMap.put(ID, terefa);
-        System.out.println("tarefa criada com sucesso!!!");
-        ID++;
-
-
+        Tarefa tarefa = new Tarefa(titulo.trim(), proximoId, prioridade, data, descricao.trim());
+        mapaTarefas.put(proximoId, tarefa);
+        System.out.println("Tarefa criada com sucesso!");
+        proximoId++;
     }
 
     public static int lerInt() {
-
         while (true) {
+            String entrada = scanner.nextLine().trim();
 
-            String Entrada = scanner.nextLine();
-
-            if (Entrada.trim().isBlank()) {
+            if (entrada.isBlank()) {
                 System.out.println("Você não digitou nada, tente novamente:");
                 continue;
             }
 
-
             try {
-                return Integer.parseInt(Entrada);
-
-
+                return Integer.parseInt(entrada);
             } catch (NumberFormatException e) {
-                System.out.println("Entrada inválida! Digite apenas números inteiros tente novamente:");
-                continue;
-
-
+                System.out.println("Entrada inválida! Digite apenas números inteiros, tente novamente:");
             }
         }
-
     }
 
     public static LocalDateTime lerDataHora() {
-
-
-        int dia, mes, ano, hora, minuto;
-
-        LocalDateTime agora = LocalDateTime.now();
-
+        DateTimeFormatter formatoDataHoraAno = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        DateTimeFormatter formatoDataHoraSemAno = DateTimeFormatter.ofPattern("dd/MM HH:mm yyyy");
+        DateTimeFormatter formatoDataAno = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formatoDataSemAno = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         while (true) {
+            System.out.println("Digite a data/hora (ex: 10/12 14:00, 10/12/2027 14:00, 10/12 ou 10/12/2027):");
+            String entrada = scanner.nextLine().trim();
 
-
-            while (true) {
-                System.out.println("Digite o dia(ex: 10):");
-                dia = lerInt();
-                System.out.println("Digite o mes(ex: 12):");
-                mes = lerInt();
-                System.out.println("Digite o ano(ex: 2026):");
-                ano = lerInt();
-
-                try {
-
-                    LocalDate.of(ano, mes, dia);
-                    break;
-                } catch (Exception e) {
-                    System.out.println("❌ Data inválida! Esse dia não existe neste mês/ano. Tente novamente.\n");
-                }
-            }
-
-
-            while (true) {
-                System.out.println("Digite o hora(0 a 23):");
-                hora = lerInt();
-                if (hora >= 0 && hora <= 23) {
-                    break;
-                }
-                System.out.println("❌ Hora inválida! Digite um valor entre 0 e 23.");
-            }
-
-
-            while (true) {
-                System.out.println("Digite o minuto(0 a 59):");
-                minuto = lerInt();
-                if (minuto >= 0 && minuto <= 59) {
-                    break;
-                }
-                System.out.println("❌ Minuto inválido! Digite um valor entre 0 e 59.");
-            }
-
-            LocalDateTime datadataDigitada = LocalDateTime.of(ano, mes, dia, hora, minuto);
-
-            if (datadataDigitada.isBefore(agora)) {
-                System.out.println("Esta data esta no passado! Tente novamente");
+            if (entrada.isBlank()) {
+                System.out.println("Você não digitou nada! Tente novamente.");
                 continue;
             }
-            return LocalDateTime.of(ano, mes, dia, hora, minuto);
 
+            LocalDateTime agora = LocalDateTime.now();
+            LocalDateTime resultado;
 
+            try {
+                if (entrada.matches("\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}")) {
+                    resultado = LocalDateTime.parse(entrada, formatoDataHoraAno);
+                } else if (entrada.matches("\\d{2}/\\d{2} \\d{2}:\\d{2}")) {
+                    resultado = LocalDateTime.parse(entrada + " " + agora.getYear(), formatoDataHoraSemAno);
+                } else if (entrada.matches("\\d{2}/\\d{2}/\\d{4}")) {
+                    resultado = LocalDate.parse(entrada, formatoDataAno).atTime(13, 0);
+                } else if (entrada.matches("\\d{2}/\\d{2}")) {
+                    resultado = LocalDate.parse(entrada + "/" + agora.getYear(), formatoDataSemAno).atTime(13, 0);
+                } else {
+                    System.out.println("Formato inválido! Use dd/MM, dd/MM/yyyy, dd/MM HH:mm ou dd/MM/yyyy HH:mm.");
+                    continue;
+                }
+
+                if (resultado.isBefore(agora)) {
+                    System.out.println("Essa data/hora está no passado! Tente novamente.");
+                    continue;
+                }
+
+                return resultado;
+
+            } catch (DateTimeParseException e) {
+                System.out.println("Data ou hora inválida! Tente novamente.");
+            }
         }
     }
 
-
     public void gerenciar() {
-
         System.out.println("CRIANDO TAREFA");
         System.out.println("-".repeat(10));
 
-        System.out.println("digite o titulo da tarefa:");
+        System.out.println("Digite o título da tarefa:");
         String titulo = scanner.nextLine();
 
-        System.out.println("digite a tarefa:");
-        String tarefa = scanner.nextLine();
+        System.out.println("Digite a tarefa:");
+        String descricao = scanner.nextLine();
 
-        System.out.println("Qual o nivel de prioridade da tarefa (1-Baixo, 2-Medio, 3-Alto padrão-1):");
-        priority prioridade = priority.deValor(lerInt());
+        Prioridade prioridade = null;
+        while (prioridade == null) {
+            System.out.println("Qual o nível de prioridade da tarefa (1-Baixa, 2-Média, 3-Alta):");
+            try {
+                prioridade = Prioridade.deValor(lerInt());
+            } catch (IllegalArgumentException e) {
+                System.out.println("Prioridade inválida! Digite 1, 2 ou 3.");
+            }
+        }
 
         System.out.println("Qual a data da tarefa:");
         LocalDateTime data = lerDataHora();
 
-        createTesk(titulo, tarefa, data, prioridade);
-
+        criarTarefa(titulo, descricao, data, prioridade);
     }
 
     public void print() {
-
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-        for (Tesk terefa : teskMap.values()) {
-
-            System.out.println("Titulo :" + terefa.getTitulo());
-            System.out.println("Tarefa :" + terefa.getTarefa());
-            System.out.println("Prioridade :" + terefa.getPrioriade());
-            System.out.println("Data :" + terefa.getData().format(formato));
+        for (Tarefa tarefa : mapaTarefas.values()) {
+            System.out.println("Título: " + tarefa.getTitulo());
+            System.out.println("Tarefa: " + tarefa.getTarefa());
+            System.out.println("ID: " + tarefa.getID());
+            System.out.println("Prioridade: " + tarefa.getPrioriade());
+            System.out.println("Status da tarefa: " + tarefa.getStatus());
+            System.out.println("Data: " + tarefa.getData().format(formato));
+            System.out.println("-".repeat(20));
         }
-
-
     }
 
-
-    public Tesk searchTesk() {
-
+    public Tarefa buscarTarefa() {
         System.out.println("\n---- BUSCA ----");
-        System.out.println("Digite a tarefa por título que você quer buscar:");
+        System.out.println("Digite o título ou palavra-chave da tarefa que você quer buscar:");
         String busca = scanner.nextLine().trim();
 
         if (busca.isEmpty()) {
@@ -181,7 +150,7 @@ public class Core {
 
         Pattern pattern = Pattern.compile(Pattern.quote(busca), Pattern.CASE_INSENSITIVE);
 
-        for (Tesk tarefa : teskMap.values()) {
+        for (Tarefa tarefa : mapaTarefas.values()) {
             boolean achouTitulo = pattern.matcher(tarefa.getTitulo()).find();
             boolean achouDescricao = pattern.matcher(tarefa.getTarefa()).find();
 
@@ -189,7 +158,7 @@ public class Core {
                 System.out.println("Encontrado!");
                 System.out.println("Título: " + tarefa.getTitulo() + " | Tarefa: " + tarefa.getTarefa());
                 System.out.println("-------------------");
-                return tarefa; // Devolve o objeto Tesk encontrado
+                return tarefa;
             }
         }
 
@@ -199,68 +168,72 @@ public class Core {
     }
 
     public void alterarTarefas() {
-
-
         System.out.println("---- ALTERAR TAREFAS ----");
-        System.out.println("procure a tarefas que vocẽ quer alterar ");
+        System.out.println("Procure a tarefa que você quer alterar:");
         print();
-        Tesk tarefa = searchTesk();
+        Tarefa tarefa = buscarTarefa();
         if (tarefa == null) {
-            System.out.println("a tarefa esta vazia");
-
+            System.out.println("Tarefa não encontrada.");
             return;
         }
-        System.out.println("Você quer alterar o (1)titulo, a (2)tarefa, a (3)data ou (4)a fazer");
-        String opcao = scanner.nextLine();
+
+        System.out.println("Você quer alterar o (1) título, a (2) tarefa, a (3) data ou (4) status?");
+        String opcao = scanner.nextLine().trim();
 
         switch (opcao) {
             case "1":
-                System.out.println("digite o novo titulo");
+                System.out.println("Digite o novo título:");
                 String titulo = scanner.nextLine();
-                if (titulo.trim().isEmpty()) {
-                    tarefa.setTitulo(titulo);
-                    System.out.println("Titulo atualizado com sucesso");
+                if (!titulo.trim().isBlank()) {
+                    tarefa.setTitulo(titulo.trim());
+                    System.out.println("Título atualizado com sucesso!");
                 } else {
-                    System.out.println("não foi possivel mudar o titulo");
-
+                    System.out.println("Não foi possível mudar o título.");
                 }
                 break;
             case "2":
-                System.out.println("digite a novo tarefa");
-                String descrecaao = scanner.nextLine();
-                if (descrecaao.trim().isEmpty()) {
-                    tarefa.setTarefa(descrecaao);
-                    System.out.println("Tarefa atualizada com sucesso");
+                System.out.println("Digite a nova tarefa:");
+                String descricao = scanner.nextLine();
+                if (!descricao.trim().isBlank()) {
+                    tarefa.setTarefa(descricao.trim());
+                    System.out.println("Tarefa atualizada com sucesso!");
                 } else {
-                    System.out.println("não foi possivel mudar a tarefa");
-
+                    System.out.println("Não foi possível mudar a tarefa.");
                 }
                 break;
             case "3":
                 tarefa.setData(lerDataHora());
-                System.out.println("Data atualizada com sucesso");
+                System.out.println("Data atualizada com sucesso!");
                 break;
-
             case "4":
-                System.out.println("A tarefa esta (1-para fazer 2-sendo feita 3-concluida");
+                System.out.println("A tarefa está (1-para fazer, 2-sendo feita, 3-concluída):");
+                try {
+                    StatusTarefa novoStatus = StatusTarefa.setStatusTareafa(lerInt());
+                    tarefa.setStatus(novoStatus);
+                    System.out.println("Status alterado com sucesso!");
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Opção de status inválida! Use 1, 2 ou 3.");
+                }
                 break;
-
             default:
-                System.out.println("Essa opção é invalida");
+                System.out.println("Essa opção é inválida.");
         }
-
-    }
-    public void fazer(){
-        System.out.println("A tarefa esta (1-para fazer 2-sendo feita 3-concluida");
-
     }
 
-
+    public void excluirTarefa() {
+        print();
+        System.out.println("-------------------");
+        System.out.println("Busque a tarefa que deseja excluir:");
+        Tarefa tarefa = buscarTarefa();
+        if (tarefa == null) {
+            System.out.println("Essa tarefa não foi encontrada.");
+            return;
+        }
+        int id = tarefa.getID();
+        mapaTarefas.remove(id);
+        System.out.println("Tarefa removida com sucesso!");
+    }
 }
-
-
-
-
 
 
 

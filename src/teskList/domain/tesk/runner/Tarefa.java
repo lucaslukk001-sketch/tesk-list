@@ -3,15 +3,15 @@ package teskList.domain.tesk.runner;
 
 import java.time.LocalDateTime;
 
-public class Tesk {
+public class Tarefa {
     private String Titulo;
     private String tarefa;
     private LocalDateTime data;
-    private priority prioriade;
+    private Prioridade prioriade;
     private int ID;
-    private Fazer FeitoOuNao = Fazer.feito(1) ;
+    private StatusTarefa status = StatusTarefa.setStatusTareafa(1) ;
 
-    public Tesk(String titulo, int ID, priority prioriade, LocalDateTime data, String tarefa) {
+    public Tarefa(String titulo, int ID, Prioridade prioriade, LocalDateTime data, String tarefa) {
         Titulo = titulo;
         this.ID = ID;
         this.prioriade = prioriade;
@@ -43,11 +43,11 @@ public class Tesk {
         this.data = data;
     }
 
-    public priority getPrioriade() {
+    public Prioridade getPrioriade() {
         return prioriade;
     }
 
-    public void setPrioriade(priority prioriade) {
+    public void setPrioriade(Prioridade prioriade) {
         this.prioriade = prioriade;
     }
 
@@ -59,12 +59,12 @@ public class Tesk {
         this.ID = ID;
     }
 
-    public Fazer getFeitoOuNao() {
-        return FeitoOuNao;
+    public StatusTarefa getStatus() {
+        return status;
     }
 
-    public void setFeitoOuNao(Fazer feitoOuNao) {
-        FeitoOuNao = feitoOuNao;
+    public void setStatus(StatusTarefa status) {
+        this.status = status;
     }
 
 

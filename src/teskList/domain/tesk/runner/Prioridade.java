@@ -1,6 +1,6 @@
 package teskList.domain.tesk.runner;
 
-public enum priority {
+public enum Prioridade {
 
     BAIXA(1),
     MEDIA(2),
@@ -8,7 +8,7 @@ public enum priority {
 
     private final int valor;
 
-    priority(int valor) {
+    Prioridade(int valor) {
         this.valor = valor;
     }
 
@@ -16,8 +16,8 @@ public enum priority {
         return valor;
     }
 
-    public static priority deValor(int valor) {
-        for (priority p : priority.values()) {
+    public static Prioridade deValor(int valor) {
+        for (Prioridade p : Prioridade.values()) {
             if (p.getValor() == valor) {
                 return p;
             }
