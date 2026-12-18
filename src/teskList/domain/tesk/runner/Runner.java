@@ -25,7 +25,7 @@ public class Runner {
                   core.gerenciar();
                   break;
               case "2":
-                  core.print();
+                  core.printMap();
                   break;
               case "3":
                   core.buscarTarefa();

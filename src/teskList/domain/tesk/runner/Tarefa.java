@@ -9,7 +9,7 @@ public class Tarefa {
     private LocalDateTime data;
     private Prioridade prioriade;
     private int ID;
-    private StatusTarefa status = StatusTarefa.setStatusTareafa(1) ;
+    private StatusTarefa status = StatusTarefa.FAZER ;
 
     public Tarefa(String titulo, int ID, Prioridade prioriade, LocalDateTime data, String tarefa) {
         Titulo = titulo;
