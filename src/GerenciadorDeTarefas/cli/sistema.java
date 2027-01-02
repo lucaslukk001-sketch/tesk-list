@@ -1,8 +1,13 @@
 package GerenciadorDeTarefas.cli;
 
+import GerenciadorDeTarefas.domain.Prioridade;
 import GerenciadorDeTarefas.domain.Tarefa;
 import GerenciadorDeTarefas.service.GerenciarTarefas;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +16,33 @@ import java.util.Scanner;
 public class sistema {
     Scanner scanner = new Scanner(System.in);
     private GerenciarTarefas gerenciar;
+    Prioridade p;
+    int ID = 1;
+
+    public void criarTarefa() {
+        System.out.println("----Criar Tarefa----");
+
+        System.out.println("Digite o titulo:");
+        String titulo = scanner.nextLine();
+
+
+        System.out.println("Digite a tarerfa:");
+        String descrecao = scanner.nextLine();
+
+        LocalDateTime data = lerDataHora();
+
+        System.out.println("Digite o nivel de proridade da tarefa:");
+        Prioridade prioridade = p.setPrioridadeEnum(lerInt());
+
+
+        LocalDateTime dataCriacao = LocalDateTime.now();
+
+
+        gerenciar.salvar(data, dataCriacao, prioridade, ID, descrecao, titulo);
+
+        ID++;
+    }
+
 
     public int lerInt() {
 
@@ -133,6 +165,50 @@ public class sistema {
         return tarefa;
 
 
+    }
+
+
+    public LocalDateTime lerDataHora() {
+        DateTimeFormatter formatoDataHoraAno = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        DateTimeFormatter formatoDataHoraSemAno = DateTimeFormatter.ofPattern("dd/MM HH:mm yyyy");
+        DateTimeFormatter formatoDataAno = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formatoDataSemAno = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        while (true) {
+            System.out.println("Digite a data/hora de entrega a tarefa(ex: 10/12 14:00, 10/12/2027 14:00, 10/12 ou 10/12/2027):");
+            String entrada = scanner.nextLine().trim();
+            if (entrada.isBlank()) {
+                System.out.println("Você não digitou nada! Tente novamente.");
+            } else {
+                LocalDateTime agora = LocalDateTime.now();
+
+                try {
+                    LocalDateTime resultado;
+                    if (entrada.matches("\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}")) {
+                        resultado = LocalDateTime.parse(entrada, formatoDataHoraAno);
+                    } else if (entrada.matches("\\d{2}/\\d{2} \\d{2}:\\d{2}")) {
+                        resultado = LocalDateTime.parse(entrada + " " + agora.getYear(), formatoDataHoraSemAno);
+                    } else if (entrada.matches("\\d{2}/\\d{2}/\\d{4}")) {
+                        resultado = LocalDate.parse(entrada, formatoDataAno).atTime(13, 0);
+                    } else {
+                        if (!entrada.matches("\\d{2}/\\d{2}")) {
+                            System.out.println("Formato inválido! Use dd/MM, dd/MM/yyyy, dd/MM HH:mm ou dd/MM/yyyy HH:mm.");
+                            continue;
+                        }
+
+                        resultado = LocalDate.parse(entrada + "/" + agora.getYear(), formatoDataSemAno).atTime(13, 0);
+                    }
+
+                    if (!resultado.isBefore(agora)) {
+                        return resultado;
+                    }
+
+                    System.out.println("Essa data/hora está no passado! Tente novamente.");
+                } catch (DateTimeParseException var8) {
+                    System.out.println("Data ou hora inválida! Tente novamente.");
+                }
+            }
+        }
     }
 
 

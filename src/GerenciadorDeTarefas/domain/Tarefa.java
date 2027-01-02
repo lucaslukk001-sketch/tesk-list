@@ -12,10 +12,9 @@ public class Tarefa {
     private final LocalDateTime dataCriacao;
 
 
-    public Tarefa(LocalDateTime data, LocalDateTime dataCriacao, Status status, Prioridade prioridade, int ID, String tarefa, String titulo) {
+    public Tarefa(LocalDateTime data, LocalDateTime dataCriacao, Prioridade prioridade, int ID, String tarefa, String titulo) {
         this.data = data;
         this.dataCriacao = dataCriacao;
-        this.status = status;
         this.prioridade = prioridade;
         this.ID = ID;
         this.tarefa = tarefa;
